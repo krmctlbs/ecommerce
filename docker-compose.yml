@@ -1,0 +1,37 @@
+services:
+  ecommerce-postgres:
+    image: postgres:15-alpine
+    container_name: ecommerce-postgres
+    ports:
+      - "${DB_PORT}:5432"
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    env_file:
+      - .env
+    volumes:
+      - ecommerce-db-data:/var/lib/postgresql/data
+    networks:
+      - ecommerce-network
+
+  # High-performance distributed Redis caching & session container
+  ecommerce-redis:
+    image: redis:7-alpine
+    container_name: ecommerce-redis
+    ports:
+      - "${REDIS_PORT}:6379"
+    restart: always
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - ecommerce-redis-data:/data
+    networks:
+      - ecommerce-network
+
+volumes:
+  ecommerce-db-data:
+  ecommerce-redis-data:
+
+networks:
+  ecommerce-network:
+    driver: bridge

@@ -1,0 +1,29 @@
+server:
+  port: 8082
+
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+  application:
+    name: order-service
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT}/${ORDER_DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+# Downstream service URLs for inter-service communication
+services:
+  product-service:
+    url: http://localhost:8081

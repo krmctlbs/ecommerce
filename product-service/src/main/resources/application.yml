@@ -1,0 +1,16 @@
+server:
+  port: 8081
+
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+  application:
+    name: product-service
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
