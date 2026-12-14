@@ -42,12 +42,17 @@ public class JwtValidationFilter extends OncePerRequestFilter {
 
         String requestPath = request.getRequestURI();
 
-        if (isPublicPath(requestPath)) {
+        if (requestPath.startsWith("/api/auth/") || requestPath.startsWith("/swagger-ui") || requestPath.startsWith("/v3/api-docs")) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String authHeader = request.getHeader("Authorization");
+
+        if (isPublicPath(requestPath) && (authHeader == null || !authHeader.startsWith("Bearer "))) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             sendErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Missing or invalid Authorization header. Bearer token required.");
